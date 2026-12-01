@@ -132,3 +132,31 @@ def test_concurrent_writers_publish_only_one_head(tmp_path):
         results = list(pool.map(publish, ('candidate-a', 'candidate-b')))
     assert results.count('conflict') == 1
     assert len(store.history(data['channel'])) == 2
+
+
+def test_receipt_keeps_the_settlement_basis_after_the_source_changes(tmp_path):
+    store = open_store(tmp_path / 'service.sqlite')
+    data = fixture()
+    request = dict(data['request'], at='2026-12-01T08:00:00Z')
+    before = store.decide(request)
+    card = next(entry for entry in before['result']['redeemable'] if entry['job'] == 'kitchen')
+    change = data['cash_change']
+    store.publish(change['channel'], change['publication'])
+    after = open_store(tmp_path / 'service.sqlite').decide(dict(request, at=change['after']))
+    assert after['result']['cash']['on_time_net'] != before['result']['cash']['on_time_net']
+    assert store.receipt(before['receipt']) == before
+    kept = next(entry for entry in store.receipt(before['receipt'])['result']['redeemable']
+                if entry['job'] == 'kitchen')
+    assert kept == card
+
+
+def test_failed_regeneration_keeps_the_previous_receipt(tmp_path):
+    store = open_store(tmp_path / 'service.sqlite')
+    data = fixture()
+    request = data['request']
+    before = store.decide(request)
+    broken = dict(request, need_by='not-a-time')
+    with pytest.raises(ValueError):
+        store.decide(broken)
+    assert open_store(tmp_path / 'service.sqlite').decide(request)['result'] == before['result']
+    assert store.receipt(before['receipt']) == before

@@ -18,12 +18,13 @@ def evaluate(rows, request, upstream, at):
     reasons = dict(page['reasons'])
     if outlet is None:
         reasons['terminal'] = 'county_display_unavailable'
-        return outcome(reasons=reasons,cards=[],sectors={})
-    picked = page['items'][:max(0,outlet['max_cards'])]
+        return outcome(reasons=reasons,cards=[],sectors={},capacity=0)
+    capacity = max(0, outlet['max_cards'])
+    picked = page['items'][:capacity]
     cards = []
     for key in picked:
         shift = page['jobs'][key]
         cards.append({'job':key,'sector':shift['sector'],'employer':shift['employer'],
                       'start':shift['start'],'finish':shift['finish'],'hourly':shift['pay']})
     return outcome(picked,reasons=reasons,terminal=outlet['terminal'],cards=cards,
-                   sectors=dict(Counter(row['sector'] for row in cards)))
+                   sectors=dict(Counter(row['sector'] for row in cards)),capacity=capacity)

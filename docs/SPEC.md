@@ -22,6 +22,17 @@
 | `decline_memory` | `person` text, `job` text, `kind` text, `observed` instant, `expires` instant, `repetitions` integer | 在当前观察时点删除仍生效的明确拒绝，并按历史展示疲劳衰减分数。 |
 | `employer_balance` | `kind` text, `target` text, `cap` integer, `distinct_bonus` decimal | 分配雇主和行业上限，按边际新类别收益填补首屏空位。 |
 | `shift_board` | `county` text, `terminal` text, `max_cards` integer, `accepting` flag | 当县域终端开放时签发短班名单，岗位上下班时间保留原排班。 |
+| `cash_settlement` | `job` text, `amount` decimal, `available` instant, `batch` text | 按班次结算金额与到账时点发出可兑现名单；同一班次只取一条确认依据，重试批次不重复累加。 |
+
+## 现金目标与可兑现名单
+
+请求携带 `cash_goal`（用钱净额）时必须同时给出 `need_by`（用钱日）；此时在短班首屏之后追加可兑现名单，未带 `cash_goal` 的请求保持原首屏结果不变。首屏岗位照常排出；首屏中在 `need_by`（含）前到账的结算净额合计为 `cash.on_time_net`，与 `cash_goal` 的差额即 `cash.shortfall`。晚于用钱日到账的岗位不抵补缺口，只作为保留席位。`need_by` 不得早于观察时点 `at`。
+
+终端余位（`max_cards` 减去首屏已排岗位）在缺口为正时留给晚到账岗位：从首屏候选池中排除已排岗位与本人明确拒绝的岗位后，按结算金额、标识排序（记为 `cash.reserved`）。缺口为零时余位留空。晚到账岗位只占余位、不抵补缺口；`cash.late_net` 为已签发名单中晚于用钱日到账的结算净额。`cash.remaining` 为裁决后仍空余的位置。`cash.unfunded` 列出已排出但本期没有结算依据的首屏岗位。
+
+同一班次存在多条本期结算记录时只采用一条确认依据：同一 `batch` 的重复记录视为重试，先归一；仍有多个批次时取到账最早的一条为依据（避免较晚批次把按时到账改判为晚到账）。被舍弃的记录在 `cash.ignored` 中说明原因（`retried_settlement_batch` 或 `secondary_settlement_basis`）。
+
+`result.redeemable` 逐项给出岗位、来源（`first_screen` 或 `late_reserve`）、到账金额、到账时点、结算批次、确认依据记录及是否按时；每项金额必须与 `result.cards` 中同一岗位一致。回执保存当时的结算依据，之后来源变化不改变已签发回执的金额；新请求按新版本重新计算。重新生成失败（校验或对账不通过）不写入新回执，旧回执仍可查询。
 
 ## 输出
 

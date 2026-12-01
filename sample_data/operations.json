@@ -6,7 +6,9 @@
     "available_from": "2026-12-01T09:00:00Z",
     "available_until": "2026-12-01T19:00:00Z",
     "limit": 2,
-    "at": "2026-12-01T08:00:00Z"
+    "at": "2026-12-01T08:00:00Z",
+    "cash_goal": 150,
+    "need_by": "2026-12-02T00:00:00Z"
   },
   "degraded": {
     "county": "lake",
@@ -14,7 +16,9 @@
     "available_from": "2026-12-01T09:00:00Z",
     "available_until": "2026-12-01T12:00:00Z",
     "limit": 2,
-    "at": "2026-12-01T08:00:00Z"
+    "at": "2026-12-01T08:00:00Z",
+    "cash_goal": 150,
+    "need_by": "2026-12-02T00:00:00Z"
   },
   "channels": {
     "shift_feasibility": [
@@ -365,6 +369,67 @@
         "accepting": true,
         "operation": "remove"
       }
+    ],
+    "cash_settlement": [
+      {
+        "id": "settle-kitchen-a",
+        "job": "kitchen",
+        "amount": 80,
+        "available": "2026-12-01T19:00:00Z",
+        "batch": "clr-1201"
+      },
+      {
+        "id": "settle-van-a",
+        "job": "van-pack",
+        "amount": 108,
+        "available": "2026-12-06T18:00:00Z",
+        "batch": "clr-1206"
+      },
+      {
+        "id": "settle-dock-a",
+        "job": "dock-load",
+        "amount": 120,
+        "available": "2026-12-05T18:00:00Z",
+        "batch": "clr-1205"
+      },
+      {
+        "id": "settle-dock-retry",
+        "job": "dock-load",
+        "amount": 120,
+        "available": "2026-12-05T18:00:00Z",
+        "batch": "clr-1205"
+      },
+      {
+        "id": "invalid-6",
+        "job": null,
+        "amount": 40,
+        "available": "2026-12-01T19:00:00Z",
+        "batch": "clr-1201"
+      },
+      {
+        "id": "expired-feed-6",
+        "job": "kitchen",
+        "amount": 40,
+        "available": "2026-12-01T19:00:00Z",
+        "batch": "clr-1201",
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-6",
+        "job": "van-pack",
+        "amount": 108,
+        "available": "2026-12-06T18:00:00Z",
+        "batch": "clr-1206"
+      },
+      {
+        "id": "ambiguous-6",
+        "job": "van-pack",
+        "amount": 108,
+        "available": "2026-12-06T18:00:00Z",
+        "batch": "clr-1206",
+        "operation": "remove"
+      }
     ]
   },
   "change": {
@@ -396,5 +461,24 @@
     },
     "after": "2026-12-01T08:01:00Z",
     "restored": "2026-12-01T08:02:00Z"
+  },
+  "cash_change": {
+    "channel": "cash_settlement",
+    "publication": {
+      "revision": "kitchen-settled",
+      "effective": "2026-12-01T08:01:00Z",
+      "expected": "baseline",
+      "mode": "delta",
+      "rows": [
+        {
+          "id": "settle-kitchen-a",
+          "job": "kitchen",
+          "amount": 60,
+          "available": "2026-12-01T19:00:00Z",
+          "batch": "clr-1201"
+        }
+      ]
+    },
+    "after": "2026-12-01T08:01:00Z"
   }
 }

@@ -11,6 +11,7 @@ from .visit_features import service as visit_features
 from .decline_memory import service as decline_memory
 from .employer_balance import service as employer_balance
 from .shift_board import service as shift_board
+from .cash_settlement import service as cash_settlement
 
 TITLE = '县域兼职岗位时效重排'
 CHANNELS = {
@@ -20,6 +21,7 @@ CHANNELS = {
     'decline_memory': decline_memory,
     'employer_balance': employer_balance,
     'shift_board': shift_board,
+    'cash_settlement': cash_settlement,
 }
 SAMPLE = Path(__file__).resolve().parents[2] / 'sample_data' / 'operations.json'
 
